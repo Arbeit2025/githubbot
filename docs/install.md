@@ -1,7 +1,17 @@
 # 導入手順（対象リポジトリ1件あたり）
 
-1. `templates/workflows/` の YAML を対象リポジトリの `.github/workflows/` へコピー
+1. `templates/workflows/` の YAML を対象リポジトリの `.github/workflows/` へコピー。`ci-summary.yml` は任意なので、導入する場合だけ下記の手順に従う（手順 4 はその場合のみ）。
 2. `templates/config/labeler.yml` を `.github/labeler.yml`、`templates/config/dependabot.yml` を `.github/dependabot.yml` へコピー
 3. 対象リポジトリにラベルを作成: bug / enhancement / documentation / question / needs-info / ci / tests / dependencies / pinned / security
 4. `ci-summary.yml` の `workflows: ['CI']` を対象リポジトリの実際の CI ワークフロー名に合わせる
 5. Issue を1件テストで作り、候補コメントが付くことを確認してから `APPLY_LABELS` を 'true' にする
+
+## 任意: CI 失敗時に PR へコメントする
+
+`ci-summary.yml` は標準セットに含まれず、インストーラでは配置されません。既存の GitHub Actions CI が失敗したときに、関連する PR に実行ログへのリンクを投稿したい場合だけ追加します。
+
+1. [`templates/workflows/ci-summary.yml`](../templates/workflows/ci-summary.yml) を対象リポジトリのデフォルトブランチの `.github/workflows/ci-summary.yml` に配置する。
+2. `workflow_run.workflows` の `CI` を、監視する既存ワークフローの `name` に合わせる。YAML ファイル名ではなく、ワークフローの表示名を指定する。
+3. テンプレートの `pull-requests: write` を保持する。関連する PR がある場合に、その権限で失敗通知を投稿する。
+
+`workflow_run` がデフォルトブランチを必要とする理由は [GitHub Actions のドキュメント](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)を参照。
