@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 
 import setup_repo as sr
 
-EXPECTED_LABEL_COUNT = 22  # websheep の23件中、22件を実地確認（残り1件は未特定）
+EXPECTED_LABEL_COUNT = 23  # websheep の全23件を実地確認済み（2026-11-29、ラベルページ＋get_label照合）
 CANONICAL_AUTO_MERGE_BLOB = "8142db2e68e831aa3cedfc072549f1b244fd9772"
 WORKFLOW_NAMES = [
     "dependabot-auto-merge.yml",
