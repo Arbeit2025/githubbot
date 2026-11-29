@@ -1,21 +1,76 @@
 # githubbot👁️👁️🎥
 
-自分の GitHub リポジトリを自動整理する Bot のスターターキット。
-常駐サーバーを持たない GitHub Actions 式で、Issue 整理・PR ラベル・CI 連携を行う。
+自分の GitHub リポジトリを自動整理するための「標準セット」と、その適用ツール。
+常駐サーバーは持たず、GitHub Actions 式で Issue 整理・PR ラベル・Dependabot 連携を行う。
+個人のリポジトリ運用から生まれたキットで、作者のリポジトリ 100 件超で実際に使われている。
 
-- `bot/label_logic.py` — ラベル判定の純粋ロジック（キーワード／変更ファイル／PRサイズ）。ネットワークなし、単体テスト付き
-- `bot/triage.py` — dry-run 専用 CLI。実行してもリポジトリは変更されない
-- `templates/workflows/` — 対象リポジトリへコピーするワークフロー雛形（Issue triage、PR labeler、stale、CI失敗通知）
-- `templates/config/` — labeler と Dependabot の設定雛形
-- `templates/dependabot-auto-merge.yml` — Dependabot PR 自動マージのワークフロー雛形（導入手順は `docs/dependabot-auto-merge.md`）
-- `docs/design.md` — 方式比較と安全の既定値 / `docs/install.md` — 導入手順
+## 標準セットの中身
+
+対象リポジトリに配置する一式。
+
+- Issue triage ワークフロー — キーワードからラベル候補を提示し、本文が短い Issue には `needs-info` を付ける
+- PR labeler — 変更ファイルに応じたラベルと、PR サイズのラベル（size/S〜XL）を付ける
+- stale 管理 — 60 日 + 14 日でクローズ（`pinned` / `security` ラベルは免除）
+- Dependabot 設定 — pip と GitHub Actions の更新を追う
+- Dependabot PR 自動マージ — リトライと日次スイープ付き（下記）
+- ラベル 23 件のセット — `installer/labels.json` が正本
+- 新規リポジトリ向けの標準ファイル — Flask の最小スケルトン、README / LICENSE / CONTRIBUTING / SECURITY の雛形、Issue / PR テンプレートなど
+
+## クイックスタート
+
+新規リポジトリへはインストーラで一括適用できる。
+
+前提: Python 3、git、GitHub CLI（`gh`）がインストールされ `gh auth login` 済みであること。
+インストーラは自分の PC で実行する（本人の git / gh 認証を使うため、`.github/workflows/` まで push できる）。
+
+```bash
+git clone https://github.com/Arbeit2025/githubbot.git
+cd githubbot
+python installer/setup_repo.py <new-repo> --description "ツールの説明" --topics python,flask
+```
+
+- まず計画だけ見たいときは `--dry-run`（何も変更しない）
+- 既存リポジトリへ適用するときは `--existing`
+- 選べる項目や詳しい挙動は `installer/README.md` を参照
+
+手作業で 1 件ずつ導入する手順は `docs/install.md`、自動マージの詳細は `docs/dependabot-auto-merge.md` にある。
+
+## 構成
+
+- `bot/` — ラベル判定の純粋ロジック（`label_logic.py`）と、dry-run 専用 CLI（`triage.py`）。ネットワークなし、実行してもリポジトリは変更されない
+- `templates/` — 対象リポジトリへコピーする雛形（`workflows/`、`config/`、`dependabot-auto-merge.yml`）
+- `installer/` — 標準セットを新規・既存リポジトリへ一括適用するインストーラ（`setup_repo.py`、`templates/`、`workflows/`、`labels.json`）
+- `docs/` — `design.md`（方式比較と安全の既定値）、`install.md`（導入手順）、`dependabot-auto-merge.md`
+- `tests/` — `bot/` の単体テスト
 
 ## ローカル検証
+
 ```bash
 python -m unittest discover -s tests -v
 python -m bot.triage --kind issue --title "ログインでエラー" --body "再現手順: ログインすると500エラー"
 python -m bot.triage --kind pr --title "docs update" --files docs/a.md,.github/workflows/ci.yml --lines 120
+python -m pytest installer/tests
 ```
 
-## ステータス
-スターターキット作成済み・ローカル検証済み。対象リポジトリへの導入は未実施（導入先1件から試行する）。
+## 導入実績・運用
+
+- 標準セットは作者の公開リポジトリ 100 件超に導入済みで、欠けているリポジトリがないか週次で確認している
+- 自動マージワークフローは、PR イベントで auto-merge を有効化するのが基本動作。GitHub API の一時エラー（502 等）で有効化に失敗しても黙って終わらず、30 秒間隔で最大 3 回まで再試行する。さらに毎日 1 回のスイープで、イベントを取り逃した PR を拾い直す（2026-11-28 に自動マージ設定が一発失敗で滞留した事故を受けた設計。詳細は `docs/dependabot-auto-merge.md`）
+- 安全の既定値: triage は dry-run が既定（ラベル候補をコメントで提示するだけ。`APPLY_LABELS` を有効化して初めて実際に付ける）、ワークフローの permissions は必要最小限、導入は 1 件ずつ挙動を見てから広げる
+
+## 参加するには
+
+参加歓迎。進め方は `CONTRIBUTING.md` にまとめてある。
+最初の一歩には `good first issue` ラベルの Issue が向いている。テンプレートやワークフローの改善、インストーラの機能追加・バグ報告、ドキュメントの修正、自分のリポジトリへの導入事例など、どれも歓迎する。
+
+## ロードマップ
+
+以下は予定ではなく、アイデア段階のもの。
+
+- インストーラの実リポジトリでの初回適用と、その記録
+- doctor 式の詳細チェック（導入済みリポジトリの健康診断）
+- リリース自動化
+
+## ライセンス
+
+MIT License（`LICENSE` を参照）。
