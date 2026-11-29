@@ -1,5 +1,7 @@
 # githubbot👁️👁️🎥
 
+[![CI](https://github.com/Arbeit2025/githubbot/actions/workflows/ci.yml/badge.svg)](https://github.com/Arbeit2025/githubbot/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Arbeit2025/githubbot)](https://github.com/Arbeit2025/githubbot/releases) [![License: MIT](https://img.shields.io/github/license/Arbeit2025/githubbot)](LICENSE)
+
 自分の GitHub リポジトリを自動整理するための「標準セット」と、その適用ツール。
 常駐サーバーは持たず、GitHub Actions 式で Issue 整理・PR ラベル・Dependabot 連携を行う。
 個人のリポジトリ運用から生まれたキットで、作者のリポジトリ 100 件超で実際に使われている。
