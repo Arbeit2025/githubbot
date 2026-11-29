@@ -1,11 +1,23 @@
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
-STD_DIR = Path.home() / "workspace" / "github" / "githubbot-std-2026-10-30"
+# 正本フォルダはメンテナのマシンにだけある。無い環境（CI・他人のクローン）では
+# 正本比較テストを skip する。場所は環境変数 GITHUBBOT_CANONICAL_DIR で上書き可。
+STD_DIR = Path(os.environ.get(
+    "GITHUBBOT_CANONICAL_DIR",
+    Path.home() / "workspace" / "github" / "githubbot-std-2026-10-30",
+))
+requires_canonical = pytest.mark.skipif(
+    not STD_DIR.is_dir(),
+    reason="canonical std folder not present on this machine",
+)
 
 sys.path.insert(0, str(ROOT))
 
@@ -43,12 +55,14 @@ def test_auto_merge_blob():
         == CANONICAL_AUTO_MERGE_BLOB
 
 
+@requires_canonical
 def test_workflows_byte_identical_to_canonical():
     for name in WORKFLOW_NAMES:
         assert (ROOT / "workflows" / name).read_bytes() \
             == (STD_DIR / name).read_bytes(), name
 
 
+@requires_canonical
 def test_github_configs_byte_identical_to_canonical():
     for name in ("dependabot.yml", "labeler.yml"):
         assert (ROOT / "templates" / ".github" / name).read_bytes() \
