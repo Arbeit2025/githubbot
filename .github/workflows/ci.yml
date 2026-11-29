@@ -15,10 +15,10 @@ jobs:
           python-version: '3.12'
       - name: Unit tests
         run: python -m unittest discover -s tests -v
-      - name: Installer tests
+      - name: Installer and action tests
         run: |
           python -m pip install pytest
-          python -m pytest installer/tests -v
+          python -m pytest installer/tests tests/test_action.py -v
       - name: Dry-run smoke
         run: |
           python -m bot.triage --kind issue --title "ログインでエラー" --body "再現手順: ログインすると500エラーになります"
