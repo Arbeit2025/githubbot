@@ -73,6 +73,31 @@ python -m pytest installer/tests
 - doctor 式の詳細チェック（導入済みリポジトリの健康診断）
 - リリース自動化
 
+## GitHub Action として使う
+
+githubbot は GitHub Action としても提供しています。自分のリポジトリのワークフローに組み込むと、新しい Issue / PR に標準セットのルールでラベルを付けます（キーワード triage、短文 Issue への `needs-info`、PR のファイル別ラベルとサイズラベル）。
+
+```yaml
+name: Triage labels
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened]
+permissions:
+  issues: write
+  pull-requests: write
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Arbeit2025/githubbot@v1
+```
+
+- 付けられるのは、対象リポジトリに既に存在するラベルだけです。標準の23件はインストーラで一括作成できます
+- `apply: "false"` で dry-run（ラベル計算だけ）もできます
+- 詳しい使い方（英語）は [README.en.md](README.en.md) の "GitHub Action" の節を見てください
+
 ## ライセンス
 
 MIT License（`LICENSE` を参照）。

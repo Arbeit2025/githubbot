@@ -1,0 +1,33 @@
+name: "githubbot triage labels"
+description: "Labels issues and PRs using the githubbot standard rules: keyword triage, file-based labels, and PR size labels."
+author: "Arbeit2025"
+branding:
+  icon: "tag"
+  color: "blue"
+inputs:
+  apply:
+    description: "Apply the computed labels to the issue/PR. Set to false for a dry-run that only computes and outputs the labels."
+    required: false
+    default: "true"
+  github-token:
+    description: "Token used to read PR changed files and to apply labels."
+    required: false
+    default: "${{ github.token }}"
+outputs:
+  labels:
+    description: "Comma-separated labels computed for the event"
+    value: ${{ steps.triage.outputs.labels }}
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Compute and apply labels
+      id: triage
+      shell: bash
+      env:
+        GITHUBBOT_APPLY: ${{ inputs.apply }}
+        GITHUBBOT_TOKEN: ${{ inputs.github-token }}
+      run: python "${{ github.action_path }}/action/run_action.py"
