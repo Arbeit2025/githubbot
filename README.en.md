@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Arbeit2025/githubbot/actions/workflows/ci.yml/badge.svg)](https://github.com/Arbeit2025/githubbot/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Arbeit2025/githubbot)](https://github.com/Arbeit2025/githubbot/releases) [![License: MIT](https://img.shields.io/github/license/Arbeit2025/githubbot)](LICENSE)
 
+Languages: [日本語](README.md) | English | [简体中文](README.zh.md) | [한국어](README.ko.md)
+
 > This is a companion translation. The [Japanese README](README.md) is the canonical version.
 
 githubbot is a "standard set" for keeping your own GitHub repositories tidy, plus the tooling to apply it. There is no resident server: everything runs as GitHub Actions for issue triage, PR labeling, and Dependabot integration. The kit grew out of one person's repository operations and is in daily use across 100+ of the author's repositories.
