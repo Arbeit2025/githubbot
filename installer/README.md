@@ -1,0 +1,78 @@
+# githubbot 標準セット・インストーラ
+
+新しいツール用リポジトリに「githubbot 標準セット」を一括で適用するスクリプトです。
+projectops のような対話型インストーラの考え方を、自分の標準セット用に作り直したものです。
+
+## 何をするか
+
+`setup_repo.py` は、対象リポジトリに対して次を順に行います。
+
+1. リポジトリを作成してクローン（`--existing` の場合は既存リポジトリをクローン）
+2. `templates/` の標準ファイルを配置（`{{REPO_NAME}}` / `{{DESCRIPTION}}` を置換。
+   既存ファイルと内容が違う場合は上書きするか聞き、既定では保持）
+3. `workflows/` のワークフロー4本を `.github/workflows/` に配置
+4. `git commit`（"Apply githubbot standard set"）して push
+5. `labels.json` のラベル一式を作成（`gh label create --force` なので再実行しても安全）
+6. About（説明文・トピック・ホームページ）を設定し、自動マージを有効化
+7. 読み戻しによる検証チェックリストを表示
+
+About の説明文に絵文字が含まれているとエラーで止まります（説明文に絵文字を入れないルール）。
+
+## 前提
+
+- Python 3
+- git
+- GitHub CLI (`gh`) がインストールされ、`gh auth login` 済みであること
+- **自分の PC で実行すること**。本人の git / gh 認証を使うため、
+  GitHub App（コネクタ）では書けない `.github/workflows/` まで push できます
+
+## 使い方
+
+まず計画だけ確認（何も変更しません）:
+
+```bash
+python setup_repo.py my-new-tool --description "小さなツールの説明" --dry-run
+```
+
+新規リポジトリに適用:
+
+```bash
+python setup_repo.py my-new-tool --description "小さなツールの説明" --topics python,flask,web-app
+```
+
+既存リポジトリに適用:
+
+```bash
+python setup_repo.py my-existing-tool --description "説明" --existing
+```
+
+Private で作る場合や、公開 URL が既にある場合:
+
+```bash
+python setup_repo.py my-tool --description "説明" --private --homepage https://example.onrender.com
+```
+
+必須項目（リポジトリ名・説明文）を省略すると対話的に聞きます。
+作業フォルダ（`./<repo-name>`）が既にある場合は、そのクローンを再利用します。
+
+## しないこと
+
+- Render へのデプロイ（サービス作成は Render 側の操作が必要）
+- About のホームページ設定（`--homepage` で URL を渡した場合のみ設定。
+  URL がまだ無い場合は後から `gh repo edit --homepage <URL>` で追加）
+- 既存ファイルの無断上書き（内容が違う場合は必ず確認）
+
+## 構成
+
+- `setup_repo.py` — 本体（標準ライブラリのみ、Windows / Linux 対応）
+- `templates/` — 標準ファイルの雛形（`app.py` は Flask の最小スケルトン）
+- `workflows/` — ワークフロー4本（正本のバイトコピー）
+- `labels.json` — ラベル一式（websheep のセットを実地照合したもの）
+- `tests/` — インストーラ自体のテスト（`python -m pytest tests/`）
+
+## メンテナンス
+
+`templates/` と `workflows/` の中身は、正本フォルダ
+`~/workspace/github/githubbot-std-2026-10-30/` の標準セットが正です。
+標準セットを変更したら、正本からこのフォルダへコピーし直してください
+（テストがワークフローのバイト一致と blob を検証します）。
