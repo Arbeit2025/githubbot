@@ -55,6 +55,18 @@ python setup_repo.py my-tool --description "説明" --private --homepage https:/
 必須項目（リポジトリ名・説明文）を省略すると対話的に聞きます。
 作業フォルダ（`./<repo-name>`）が既にある場合は、そのクローンを再利用します。
 
+適用済みリポジトリの照合（検証モード。何も変更しません）:
+
+```bash
+python setup_repo.py my-existing-tool --verify [--dir <clone の置き場所>]
+```
+
+標準ファイル13件の有無と内容、ワークフロー4本のバイト一致、ラベル一式
+（`gh label list` が使える場合のみ）を正本と照合し、カテゴリ別に
+OK / 不足 / 相違 / 未確認を表示します。相違があれば終了コード 1、
+確認できた範囲で問題なければ 0 です。説明文プレースホルダを含む
+ファイル（README.md / app.py）は存在だけを確認します。
+
 ## しないこと
 
 - Render へのデプロイ（サービス作成は Render 側の操作が必要）
@@ -64,7 +76,8 @@ python setup_repo.py my-tool --description "説明" --private --homepage https:/
 
 ## 構成
 
-- `setup_repo.py` — 本体（標準ライブラリのみ、Windows / Linux 対応）
+- `setup_repo.py` — 本体（標準ライブラリのみ、Windows / Linux 対応）。適用と検証（`--verify`）
+- `sync_canonical.py` — 正本フォルダからインストーラ内コピーへ同期する補助スクリプト
 - `templates/` — 標準ファイルの雛形（`app.py` は Flask の最小スケルトン）
 - `workflows/` — ワークフロー4本（正本のバイトコピー）
 - `labels.json` — ラベル一式（websheep のセットを実地照合したもの）
@@ -74,5 +87,12 @@ python setup_repo.py my-tool --description "説明" --private --homepage https:/
 
 `templates/` と `workflows/` の中身は、正本フォルダ
 `~/workspace/github/githubbot-std-2026-10-30/` の標準セットが正です。
-標準セットを変更したら、正本からこのフォルダへコピーし直してください
+標準セットを変更したら、`sync_canonical.py` で正本から取り込んでください
+（各ファイルのコピー前後の blob SHA と変更の有無を表示します。
+`--dry-run` で確認だけも可能）。
+
+```bash
+python sync_canonical.py ~/workspace/github/githubbot-std-2026-10-30
+```
+
 （テストがワークフローのバイト一致と blob を検証します）。

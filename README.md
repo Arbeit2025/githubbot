@@ -39,7 +39,7 @@ python installer/setup_repo.py <new-repo> --description "ツールの説明" --t
 
 - `bot/` — ラベル判定の純粋ロジック（`label_logic.py`）と、dry-run 専用 CLI（`triage.py`）。ネットワークなし、実行してもリポジトリは変更されない
 - `templates/` — 対象リポジトリへコピーする雛形（`workflows/`、`config/`、`dependabot-auto-merge.yml`）
-- `installer/` — 標準セットを新規・既存リポジトリへ一括適用するインストーラ（`setup_repo.py`、`templates/`、`workflows/`、`labels.json`）
+- `installer/` — 標準セットを新規・既存リポジトリへ一括適用するインストーラ（`setup_repo.py`、`templates/`、`workflows/`、`labels.json`）。適用済みリポジトリの照合（`--verify`）と、正本からの同期（`sync_canonical.py`）もここ
 - `docs/` — `design.md`（方式比較と安全の既定値）、`install.md`（導入手順）、`dependabot-auto-merge.md`
 - `tests/` — `bot/` の単体テスト
 

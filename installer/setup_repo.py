@@ -11,6 +11,10 @@ GitHub App では書けない .github/workflows/ まで含めて push できる�
 使い方:
   python setup_repo.py <repo-name> [--description "..."] [--topics a,b,c]
                          [--private] [--homepage URL] [--existing] [--dry-run]
+  python setup_repo.py <repo-name> --verify [--dir <clone の置き場所>]
+
+  --verify は検証モード。既存リポジトリのローカルクローンを標準セットと
+  照合して相違を報告するだけで、何も変更しない。
 
 目次 (Units)
   Unit 0: 定数とパス
@@ -25,6 +29,9 @@ GitHub App では書けない .github/workflows/ まで含めて push できる�
   Unit 9: About 設定と自動マージ有効化
   Unit 10: 検証チェックリスト
   Unit 11: 引数処理とメイン
+  Unit 12: 検証モード: 照合対象クローンの用意
+  Unit 13: 検証モード: ファイルとワークフローの照合
+  Unit 14: 検証モード: ラベル照合とサマリ
 """
 from __future__ import annotations
 
@@ -33,6 +40,7 @@ import json
 import shlex
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -65,6 +73,8 @@ class Config:
     homepage: str | None = None
     existing: bool = False
     dry_run: bool = False
+    verify: bool = False
+    verify_dir: str | None = None
 
 
 # ---------------------------------------------------------------- Unit 1
@@ -382,6 +392,11 @@ def parse_args(argv=None):
                    help="既存リポジトリに適用する")
     p.add_argument("--dry-run", action="store_true",
                    help="計画だけ表示して何もしない")
+    p.add_argument("--verify", action="store_true",
+                   help="検証モード: 既存クローンを標準セットと照合する"
+                        "（何も変更しない）")
+    p.add_argument("--dir", dest="verify_dir",
+                   help="検証モードで使うクローンの置き場所")
     return p.parse_args(argv)
 
 
@@ -390,6 +405,10 @@ def resolve_config(args):
     if not repo or "/" in repo or any(c.isspace() for c in repo):
         print("!! リポジトリ名が不正です。", file=sys.stderr)
         raise SystemExit(2)
+    if args.verify:
+        # 検証モードでは説明文は不要（照合にも使わない）
+        return Config(repo=repo, description=args.description or "",
+                      verify=True, verify_dir=args.verify_dir)
     description = args.description
     if description is None:
         description = input("About の説明文を入力してください: ").strip()
@@ -408,6 +427,8 @@ def resolve_config(args):
 
 def main(argv=None):
     cfg = resolve_config(parse_args(argv))
+    if cfg.verify:
+        return run_verify_mode(cfg)
     plan = build_plan(cfg)
     if cfg.dry_run:
         print_plan(plan)
@@ -417,6 +438,185 @@ def main(argv=None):
         print(f"\n=== {step['title']} ===")
         EXECUTORS[step["kind"]](cfg, ctx)
     return 0
+
+
+# --------------------------------------------------------------- Unit 12
+def locate_verify_target(cfg):
+    """検証モード用: 照合対象のローカルクローンを返す (パス, 今回 clone したか)。
+
+    --dir があれば、そのフォルダ自体がクローンならそれを、なければ
+    その配下の <repo> を使う。どちらも無ければカレントフォルダの
+    ./<repo>、それも無ければ一時フォルダへ gh repo clone する。
+    clone は読み取り専用で、commit / push は一切しない。
+    """
+    if cfg.verify_dir:
+        base = Path(cfg.verify_dir)
+        if (base / ".git").exists():
+            return base, False
+        target = base / cfg.repo
+        if target.exists():
+            return target, False
+        base.mkdir(parents=True, exist_ok=True)
+        run(["gh", "repo", "clone", cfg.repo], cwd=base)
+        return target, True
+    target = Path.cwd() / cfg.repo
+    if target.exists():
+        return target, False
+    tmp = Path(tempfile.mkdtemp(prefix="setup-repo-verify-"))
+    print(f"ローカルにクローンがないため、一時フォルダへ clone します: {tmp}")
+    run(["gh", "repo", "clone", cfg.repo], cwd=tmp)
+    return tmp / cfg.repo, True
+
+
+# --------------------------------------------------------------- Unit 13
+def compare_standard_files(repo_dir, repo_name):
+    """標準ファイルの照合。(相対パス, 状態, 補足) の一覧を返す（純粋関数）。
+
+    状態: ok / missing / differs / exists-only
+    - {{DESCRIPTION}} を含む雛形は、適用時の説明文がここでは分からないため、
+      存在だけを確認して内容は照合しない (exists-only)。
+    - {{REPO_NAME}} のみの雛形は、リポジトリ名を代入してから照合する。
+    """
+    results = []
+    for src, rel in template_targets():
+        dst = repo_dir / rel
+        if not dst.is_file():
+            results.append((str(rel), "missing", "ファイルがない"))
+            continue
+        text = src.read_text(encoding="utf-8")
+        if "{{DESCRIPTION}}" in text:
+            results.append((str(rel), "exists-only",
+                            "説明文プレースホルダを含むため内容は照合しない"))
+            continue
+        expected = text.replace("{{REPO_NAME}}", repo_name).encode("utf-8")
+        if dst.read_bytes() == expected:
+            results.append((str(rel), "ok", ""))
+        else:
+            results.append((str(rel), "differs", "雛形と内容が違う"))
+    return results
+
+
+def compare_workflows(repo_dir):
+    """ワークフロー4本の照合。workflows/ の正本コピーとバイト比較する。"""
+    results = []
+    wf_dir = repo_dir / ".github" / "workflows"
+    for name in WORKFLOW_NAMES:
+        dst = wf_dir / name
+        if not dst.is_file():
+            results.append((name, "missing", "ファイルがない"))
+        elif dst.read_bytes() == (WORKFLOWS_DIR / name).read_bytes():
+            results.append((name, "ok", ""))
+        else:
+            results.append((name, "differs", "正本コピーとバイトが違う"))
+    return results
+
+
+# --------------------------------------------------------------- Unit 14
+def compare_labels(expected, actual):
+    """ラベルの名前集合を比べる。(不足, 余分) の名前リストを返す（純粋関数）。"""
+    exp = {label["name"] for label in expected}
+    act = {label["name"] for label in actual}
+    return sorted(exp - act), sorted(act - exp)
+
+
+def fetch_labels_gh(repo_dir):
+    """gh label list（読み取り専用）でラベル一覧を取る。失敗したら None。"""
+    try:
+        proc = subprocess.run(
+            ["gh", "label", "list", "--json", "name,color,description",
+             "--limit", "100"],
+            cwd=str(repo_dir), capture_output=True, text=True,
+            encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    try:
+        data = json.loads(proc.stdout)
+    except ValueError:
+        return None
+    return data if isinstance(data, list) else None
+
+
+def summarize_verify(file_results, workflow_results, label_result):
+    """照合結果をカテゴリ別に集計する（純粋関数）。
+
+    label_result は None（未確認）か (不足リスト, 余分リスト)。
+    exists-only（内容未照合）と未確認は「相違」に数えない。
+    """
+    def tally(results):
+        t = {"ok": 0, "missing": 0, "differs": 0, "exists-only": 0}
+        for _name, status, _note in results:
+            t[status] = t.get(status, 0) + 1
+        return t
+
+    files = tally(file_results)
+    workflows = tally(workflow_results)
+    if label_result is None:
+        labels = {"status": "not-checked", "missing": [], "extra": []}
+    else:
+        missing, extra = label_result
+        labels = {"status": "differs" if (missing or extra) else "ok",
+                  "missing": missing, "extra": extra}
+    has_problems = bool(
+        files["missing"] or files["differs"]
+        or workflows["missing"] or workflows["differs"]
+        or labels["status"] == "differs")
+    return {"files": files, "workflows": workflows,
+            "labels": labels, "has_problems": has_problems}
+
+
+def print_verify_report(cfg, repo_dir, file_results, workflow_results,
+                        label_result, summary):
+    print(f"=== 検証モード: {cfg.repo} ===")
+    print(f"対象フォルダ: {repo_dir}")
+    f, w = summary["files"], summary["workflows"]
+    print(f"\n[標準ファイル] OK {f['ok']} / 不足 {f['missing']} / "
+          f"相違 {f['differs']} / 内容未照合 {f['exists-only']}"
+          f"（全 {len(file_results)} 件）")
+    for name, status, note in file_results:
+        if status != "ok":
+            print(f"  - {status}: {name}" + (f"（{note}）" if note else ""))
+    print(f"\n[ワークフロー] OK {w['ok']} / 不足 {w['missing']} / "
+          f"相違 {w['differs']}（全 {len(workflow_results)} 本）")
+    for name, status, note in workflow_results:
+        if status != "ok":
+            print(f"  - {status}: {name}" + (f"（{note}）" if note else ""))
+    labels = summary["labels"]
+    if labels["status"] == "not-checked":
+        print("\n[ラベル] 未確認（gh が使えないか、取得に失敗しました）")
+    else:
+        print(f"\n[ラベル] 不足 {len(labels['missing'])} / "
+              f"余分 {len(labels['extra'])}"
+              f"（標準セット {len(load_labels())} 件）")
+        for name in labels["missing"]:
+            print(f"  - missing: {name}")
+        for name in labels["extra"]:
+            print(f"  - extra: {name}")
+    print("\n結果: " + ("相違あり（exit 1）" if summary["has_problems"]
+                        else "確認できた範囲ではすべて OK（exit 0）"))
+
+
+def run_verify_at(cfg, repo_dir):
+    """用意済みのクローンに対して照合し、終了コードを返す（テストも使う）。"""
+    file_results = compare_standard_files(repo_dir, cfg.repo)
+    workflow_results = compare_workflows(repo_dir)
+    actual = fetch_labels_gh(repo_dir)
+    label_result = None if actual is None else compare_labels(
+        load_labels(), actual)
+    summary = summarize_verify(file_results, workflow_results, label_result)
+    print_verify_report(cfg, repo_dir, file_results, workflow_results,
+                        label_result, summary)
+    return 1 if summary["has_problems"] else 0
+
+
+def run_verify_mode(cfg):
+    repo_dir, _cloned = locate_verify_target(cfg)
+    if not repo_dir.is_dir():
+        print(f"!! 照合対象のフォルダがありません: {repo_dir}",
+              file=sys.stderr)
+        return 2
+    return run_verify_at(cfg, repo_dir)
 
 
 if __name__ == "__main__":
