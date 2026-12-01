@@ -58,7 +58,13 @@ python setup_repo.py my-tool --description "説明" --private --homepage https:/
 適用済みリポジトリの照合（検証モード。何も変更しません）:
 
 ```bash
-python setup_repo.py my-existing-tool --verify [--dir <clone の置き場所>]
+python setup_repo.py my-existing-tool --verify
+```
+
+クローンが別の場所にある場合は、そのローカルパスを `--dir` に指定できます。
+
+```bash
+python setup_repo.py my-existing-tool --verify --dir "../my-existing-tool"
 ```
 
 標準ファイル13件の有無と内容、ワークフロー4本のバイト一致、ラベル一式
