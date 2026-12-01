@@ -32,10 +32,10 @@ githubbot은 자신의 GitHub 리포지토리를 자동으로 정리하기 위�
 ```bash
 git clone https://github.com/Arbeit2025/githubbot.git
 cd githubbot
-python installer/setup_repo.py <new-repo> --description "도구 설명" --topics python,flask
+python installer/setup_repo.py my-new-repo --description "도구 설명" --topics python,flask --dry-run
 ```
 
-- 계획만 먼저 보고 싶을 때는 `--dry-run`(아무것도 변경하지 않음)
+- `my-new-repo`를 만들려는 리포지토리 이름으로 바꾸세요. 위 예시는 계획만 보여 주며, 적용할 때는 `--dry-run`을 빼세요.
 - 기존 리포지토리에 적용할 때는 `--existing`
 - 선택 가능한 항목과 자세한 동작은 `installer/README.md` 참조
 
