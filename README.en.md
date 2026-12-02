@@ -8,6 +8,10 @@ Languages: [日本語](README.md) | English | [简体中文](README.zh.md) | [�
 
 githubbot is a "standard set" for keeping your own GitHub repositories tidy, plus the tooling to apply it. There is no resident server: everything runs as GitHub Actions for issue triage, PR labeling, and Dependabot integration. The kit grew out of one person's repository operations and is in daily use across 100+ of the author's repositories.
 
+![Installer demo (the dry-run execution plan)](docs/demo.gif)
+
+*A demo of the execution plan shown by the installer's `--dry-run`. A real run follows the same plan.*
+
 ## What's in the standard set
 
 The bundle applied to a target repository:
