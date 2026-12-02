@@ -1,0 +1,52 @@
+name: docs-auto-merge
+
+on:
+  pull_request_target:
+    types: [labeled]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  merge-labeled:
+    if: github.event_name != 'pull_request_target' || github.event.label.name == 'docs-auto-merge'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge labeled docs-only PRs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            let prs = [];
+            if (context.eventName === 'pull_request_target') {
+              prs = [context.payload.pull_request];
+            } else {
+              const { data } = await github.rest.pulls.list({
+                owner, repo, state: 'open', per_page: 100,
+              });
+              prs = data.filter(p => p.labels.some(l => l.name === 'docs-auto-merge'));
+            }
+            for (const pr of prs) {
+              const num = pr.number;
+              if (pr.draft) { core.info(`#${num}: draft, skip`); continue; }
+              if (!pr.labels.some(l => l.name === 'docs-auto-merge')) { core.info(`#${num}: no label, skip`); continue; }
+              const { data: files } = await github.rest.pulls.listFiles({ owner, repo, pull_number: num, per_page: 100 });
+              if (files.length === 0 || !files.every(f => f.filename.endsWith('.md'))) {
+                core.info(`#${num}: non-md files present, skip`);
+                continue;
+              }
+              let { data: cur } = await github.rest.pulls.get({ owner, repo, pull_number: num });
+              if (cur.mergeable === null) {
+                await new Promise(r => setTimeout(r, 5000));
+                ({ data: cur } = await github.rest.pulls.get({ owner, repo, pull_number: num }));
+              }
+              if (cur.mergeable !== true) { core.info(`#${num}: not mergeable, skip`); continue; }
+              await github.rest.pulls.merge({ owner, repo, pull_number: num, merge_method: 'merge' });
+              core.info(`#${num}: merged`);
+            }
