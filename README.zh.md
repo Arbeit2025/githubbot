@@ -32,10 +32,10 @@ githubbot 是用于自动整理自己 GitHub 仓库的“标准套件”，以�
 ```bash
 git clone https://github.com/Arbeit2025/githubbot.git
 cd githubbot
-python installer/setup_repo.py <new-repo> --description "工具的说明" --topics python,flask
+python installer/setup_repo.py my-new-repo --description "工具的说明" --topics python,flask --dry-run
 ```
 
-- 只想先看计划时用 `--dry-run`（不做任何更改）
+- 将 `my-new-repo` 换成你要创建的仓库名。示例只预览计划；确认要应用时，去掉 `--dry-run`。
 - 应用到现有仓库时用 `--existing`
 - 可选项和详细行为请参阅 `installer/README.md`
 

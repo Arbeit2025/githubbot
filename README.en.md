@@ -29,10 +29,10 @@ Prerequisites: Python 3, git, and the GitHub CLI (`gh`) installed and authentica
 ```bash
 git clone https://github.com/Arbeit2025/githubbot.git
 cd githubbot
-python installer/setup_repo.py <new-repo> --description "A small tool" --topics python,flask
+python installer/setup_repo.py my-new-repo --description "A small tool" --topics python,flask --dry-run
 ```
 
-- To see the plan without changing anything, add `--dry-run`
+- Replace `my-new-repo` with your repository name. The example only previews the plan; remove `--dry-run` when you are ready to apply it.
 - To apply the set to an existing repository, add `--existing`
 - See `installer/README.md` for the available options and details
 

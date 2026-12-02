@@ -30,10 +30,10 @@
 ```bash
 git clone https://github.com/Arbeit2025/githubbot.git
 cd githubbot
-python installer/setup_repo.py <new-repo> --description "ツールの説明" --topics python,flask
+python installer/setup_repo.py my-new-repo --description "ツールの説明" --topics python,flask --dry-run
 ```
 
-- まず計画だけ見たいときは `--dry-run`（何も変更しない）
+- `my-new-repo` を作成したいリポジトリ名に置き換える。上の例は計画を表示するだけなので、適用するときは `--dry-run` を外す
 - 既存リポジトリへ適用するときは `--existing`
 - 選べる項目や詳しい挙動は `installer/README.md` を参照
 
