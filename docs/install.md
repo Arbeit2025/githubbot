@@ -1,6 +1,7 @@
 # 導入手順（対象リポジトリ1件あたり）
 
 1. `templates/workflows/` の YAML を対象リポジトリの `.github/workflows/` へコピー。`ci-summary.yml` は任意なので、導入する場合だけ下記の手順に従う（手順 4 はその場合のみ）。
+   Dependabot の自動マージを使う場合は、[`templates/dependabot-auto-merge.yml`](../templates/dependabot-auto-merge.yml) を使用する。このファイルは `templates/workflows/` の外にある。配置前に [自動マージの前提条件と対象外](./dependabot-auto-merge.md) を確認する。
 2. `templates/config/labeler.yml` を `.github/labeler.yml`、`templates/config/dependabot.yml` を `.github/dependabot.yml` へコピー
 3. 対象リポジトリに、[`installer/labels.json`](../installer/labels.json) に定義されている標準ラベル 23 件を作成する。説明が空欄のラベルは、説明を設定しない。
 
