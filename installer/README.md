@@ -28,7 +28,7 @@ About の説明文に絵文字が含まれているとエラーで止まりま�
 
 ## 使い方
 
-まず計画だけ確認（何も変更しません）:
+まず計画だけ確認（何も変更しません。`--dry-run` のみなら、git や GitHub CLI のインストール、`gh auth login` は不要です）:
 
 ```bash
 python setup_repo.py my-new-tool --description "小さなツールの説明" --dry-run
