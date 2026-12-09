@@ -66,6 +66,7 @@ python setup_repo.py my-existing-tool --verify
 ```
 
 クローンが別の場所にある場合は、そのローカルパスを `--dir` に指定できます。
+既存のクローンを再利用する場合は `git fetch` や `git pull` を行わず、現在の作業ツリーのファイルを照合します。
 
 ```bash
 python setup_repo.py my-existing-tool --verify --dir "../my-existing-tool"
