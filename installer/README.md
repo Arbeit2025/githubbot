@@ -40,6 +40,8 @@ python setup_repo.py my-new-tool --description "小さなツールの説明" --d
 python setup_repo.py my-new-tool --description "小さなツールの説明" --topics python,flask,web-app
 ```
 
+`--topics` はカンマ区切りでトピックを追加します。省略すると既存のトピックは変更しません。
+
 既存リポジトリに適用:
 
 ```bash
