@@ -54,6 +54,8 @@ Private で作る場合や、公開 URL が既にある場合:
 python setup_repo.py my-tool --description "説明" --private --homepage https://example.onrender.com
 ```
 
+新規作成時は `--private` を指定しないと公開リポジトリになります。`--existing` では `--private` を指定しても既存リポジトリの公開範囲は変わりません。
+
 必須項目（リポジトリ名・説明文）を省略すると対話的に聞きます。
 ただし、`--verify` では説明文は不要で、入力も求められません。
 作業フォルダ（`./<repo-name>`）が既にある場合は、そのクローンを再利用します。
