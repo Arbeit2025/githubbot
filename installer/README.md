@@ -73,6 +73,7 @@ python setup_repo.py my-existing-tool --verify --dir "../my-existing-tool"
 OK / 不足 / 相違 / 未確認を表示します。相違があれば終了コード 1、
 確認できた範囲で問題なければ 0 です。説明文プレースホルダを含む
 ファイル（README.md / app.py）は存在だけを確認します。
+ラベルは名前だけを照合し、色や説明文は比較しません。
 
 ## しないこと
 
