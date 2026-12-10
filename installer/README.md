@@ -104,6 +104,7 @@ OK / 不足 / 相違 / 未確認を表示します。相違があれば終了コ
 標準セットを変更したら、`sync_canonical.py` で正本から取り込んでください
 （各ファイルのコピー前後の blob SHA と変更の有無を表示します。
 `--dry-run` で確認だけも可能）。
+正本フォルダに対象の6ファイルがすべてそろっていない場合は、何もコピーせず終了コード 2 を返します。
 
 ```bash
 python sync_canonical.py ~/workspace/github/githubbot-std-2026-10-30
