@@ -29,6 +29,7 @@ The bundle applied to a target repository:
 The installer applies the whole set to a new repository in one go.
 
 Prerequisites: Python 3, git, and the GitHub CLI (`gh`) installed and authenticated (`gh auth login`). Run the installer on your own machine — it uses your own git / gh credentials, so it can push `.github/workflows/` files too.
+If you already have a local copy of this repository, the `--dry-run` preview itself needs neither git nor `gh` and does not require signing in.
 
 ```bash
 git clone https://github.com/Arbeit2025/githubbot.git
