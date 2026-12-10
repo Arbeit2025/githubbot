@@ -41,7 +41,7 @@ python installer/setup_repo.py my-new-repo --description "ツールの説明" --
 - 既存リポジトリへ適用するときは `--existing`
 - 選べる項目や詳しい挙動は `installer/README.md` を参照
 
-手作業で 1 件ずつ導入する手順は `docs/install.md`、自動マージの詳細は `docs/dependabot-auto-merge.md` にある。
+手作業で 1 件ずつ導入する手順は [導入ガイド](docs/install.md)、自動マージの詳細は [Dependabot 自動マージ](docs/dependabot-auto-merge.md) にある。
 
 ## 構成
 
