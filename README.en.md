@@ -40,7 +40,7 @@ python installer/setup_repo.py my-new-repo --description "A small tool" --topics
 - To apply the set to an existing repository, add `--existing`
 - See `installer/README.md` for the available options and details
 
-For a step-by-step manual install, see `docs/install.md`; for the auto-merge design, see `docs/dependabot-auto-merge.md`.
+For a step-by-step manual install, see `docs/install.md`; for the auto-merge design, see the [English Dependabot auto-merge guide](docs/dependabot-auto-merge.en.md).
 
 ## Repository layout
 
