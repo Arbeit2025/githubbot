@@ -60,6 +60,8 @@ python -m bot.triage --kind pr --title "docs update" --files docs/a.md,.github/w
 python -m pytest installer/tests
 ```
 
+ローカルの PR 判定で `--lines` を省略すると、変更行数は 0 として扱われ、サイズラベルは `size/S` になります。
+
 ## 導入実績・運用
 
 - 標準セットは作者の公開リポジトリ 100 件超に導入済みで、欠けているリポジトリがないか週次で確認している
