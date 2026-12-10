@@ -12,7 +12,7 @@ projectops のような対話型インストーラの考え方を、自分の標
    既存ファイルと内容が違う場合は上書きするか聞き、既定では保持）
 3. `workflows/` のワークフロー4本を `.github/workflows/` に配置
 4. `git commit`（"Apply githubbot standard set"）して push
-5. `labels.json` のラベル一式を作成（`gh label create --force` なので再実行しても安全）
+5. `labels.json` のラベル一式を作成（`gh label create --force` を使うため、同名の既存ラベルの色や説明文が更新されることがあります）
 6. About（説明文・トピック・ホームページ）を設定し、自動マージを有効化
 7. 読み戻しによる検証チェックリストを表示
 
