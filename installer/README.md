@@ -62,6 +62,7 @@ python setup_repo.py my-tool --description "説明" --private --homepage https:/
 適用時には `git add -A` で作業ツリー全体の変更をステージするため、既存のクローンを再利用する場合は、実行前にそのクローン内で `git status --short` を実行し、未コミットの変更や未追跡のファイルがないことを確認してください。
 
 適用済みリポジトリの照合（検証モード）。対象リポジトリは変更しませんが、再利用できるローカルクローンがなければ、一時フォルダ（`--dir` 指定時はそのフォルダの配下）にクローンを作成します。
+`--verify` と `--dry-run` を同時に指定すると `--verify` が優先されるため、ローカルクローンがなければクローンを作成します。
 
 ```bash
 python setup_repo.py my-existing-tool --verify
