@@ -64,6 +64,8 @@ python setup_repo.py my-tool --description "説明" --private --homepage https:/
 適用済みリポジトリの照合（検証モード）。対象リポジトリは変更しませんが、再利用できるローカルクローンがなければ、一時フォルダ（`--dir` 指定時はそのフォルダの配下）にクローンを作成します。
 `--verify` と `--dry-run` を同時に指定すると `--verify` が優先されるため、ローカルクローンがなければクローンを作成します。
 
+`--dir` を指定せずに検証用の一時フォルダが作成された場合、そのフォルダは自動削除されません。不要になったら、表示されたパスのフォルダを削除できます。
+
 ```bash
 python setup_repo.py my-existing-tool --verify
 ```
